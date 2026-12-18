@@ -1,0 +1,24 @@
+
+import express from "express";
+
+import {
+  createBooking,
+  getMyBookings,
+  getBookingById,
+  cancelBooking
+} from "../controllers/bookingController.js";
+
+import { protect } from "../middleware/authMiddleware.js";
+
+const router = express.Router();
+
+// All booking routes require login
+router.post("/", protect, createBooking);
+
+router.get("/my-bookings", protect, getMyBookings);
+
+router.get("/:id", protect, getBookingById);
+
+router.put("/:id/cancel", protect, cancelBooking);
+
+export default router;
