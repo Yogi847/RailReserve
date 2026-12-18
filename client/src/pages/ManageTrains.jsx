@@ -5,17 +5,20 @@ import API from "../services/api";
 
 function ManageTrains() {
   const initialFormData = {
-    trainNumber: "",
-    trainName: "",
-    source: "",
-    destination: "",
-    departureTime: "",
-    arrivalTime: "",
-    journeyDuration: "",
-    classType: "SL",
-    totalSeats: "",
-    fare: ""
-  };
+  trainNumber: "",
+  trainName: "",
+  source: "",
+  destination: "",
+  departureTime: "",
+  arrivalTime: "",
+  journeyDuration: "",
+  classes: [
+    { classType: "SL", totalSeats: "", fare: "" },
+    { classType: "3A", totalSeats: "", fare: "" },
+    { classType: "2A", totalSeats: "", fare: "" }
+  ]
+};
+   
 
   const [formData, setFormData] = useState(initialFormData);
   const [trains, setTrains] = useState([]);
@@ -49,33 +52,54 @@ function ManageTrains() {
       [e.target.name]: e.target.value
     });
   };
+  const handleClassChange = (index, field, value) => {
+  const updatedClasses = [...formData.classes];
+
+  updatedClasses[index] = {
+    ...updatedClasses[index],
+    [field]: value
+  };
+
+  setFormData({
+    ...formData,
+    classes: updatedClasses
+  });
+};
 
   // Load selected train into the form
-  const handleEdit = (train) => {
-    const coach = train.classes?.[0] || {};
+ const handleEdit = (train) => {
+  const existingClasses = ["SL", "3A", "2A"].map((type) => {
+    const coach = train.classes?.find(
+      (item) => item.classType === type
+    );
 
-    setFormData({
-      trainNumber: train.trainNumber || "",
-      trainName: train.trainName || "",
-      source: train.source || "",
-      destination: train.destination || "",
-      departureTime: train.departureTime || "",
-      arrivalTime: train.arrivalTime || "",
-      journeyDuration: train.journeyDuration || "",
-      classType: coach.classType || "SL",
-      totalSeats: String(coach.totalSeats ?? ""),
-      fare: String(coach.fare ?? "")
-    });
+    return {
+      classType: type,
+      totalSeats: String(coach?.totalSeats ?? ""),
+      fare: String(coach?.fare ?? "")
+    };
+  });
 
-    setEditingId(train._id);
-    setMessage("");
-    setError("");
+  setFormData({
+    trainNumber: train.trainNumber || "",
+    trainName: train.trainName || "",
+    source: train.source || "",
+    destination: train.destination || "",
+    departureTime: train.departureTime || "",
+    arrivalTime: train.arrivalTime || "",
+    journeyDuration: train.journeyDuration || "",
+    classes: existingClasses
+  });
 
-    window.scrollTo({
-      top: document.body.scrollHeight,
-      behavior: "smooth"
-    });
-  };
+  setEditingId(train._id);
+  setMessage("");
+  setError("");
+
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: "smooth"
+  });
+};
 
   // Cancel editing
   const handleCancelEdit = () => {
@@ -86,53 +110,58 @@ function ManageTrains() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    try {
-      setLoading(true);
-      setMessage("");
-      setError("");
+  try {
+    setLoading(true);
+    setMessage("");
+    setError("");
 
-      const {
-        classType,
-        totalSeats,
-        fare,
-        ...trainDetails
-      } = formData;
+    const trainData = {
+      trainNumber: formData.trainNumber,
+      trainName: formData.trainName,
+      source: formData.source,
+      destination: formData.destination,
+      departureTime: formData.departureTime,
+      arrivalTime: formData.arrivalTime,
+      journeyDuration: formData.journeyDuration,
 
-      const trainData = {
-        ...trainDetails,
-        classes: [
-          {
-            classType,
-            totalSeats: Number(totalSeats),
-            availableSeats: Number(totalSeats),
-            fare: Number(fare)
-          }
-        ]
-      };
+      classes: formData.classes
+        .filter((coach) => coach.totalSeats !== "" && coach.fare !== "")
+        .map((coach) => ({
+          classType: coach.classType,
+          totalSeats: Number(coach.totalSeats),
+          availableSeats: Number(coach.totalSeats),
+          fare: Number(coach.fare)
+        }))
+    };
 
-      if (editingId) {
-        await API.put(`/trains/${editingId}`, trainData);
-        setMessage("Train details updated successfully!");
-        setEditingId(null);
-      } else {
-        await API.post("/trains", trainData);
-        setMessage("Train added successfully!");
-      }
-
-      setFormData(initialFormData);
-      await fetchTrains();
-
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to save train details."
-      );
-    } finally {
-      setLoading(false);
+    if (trainData.classes.length === 0) {
+      setError("Please enter details for at least one coach class.");
+      return;
     }
-  };
+
+    if (editingId) {
+      await API.put(`/trains/${editingId}`, trainData);
+      setMessage("Train details updated successfully!");
+      setEditingId(null);
+    } else {
+      await API.post("/trains", trainData);
+      setMessage("Train added successfully!");
+    }
+
+    setFormData(initialFormData);
+    await fetchTrains();
+
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      "Unable to save train details."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   const fields = [
     { name: "trainNumber", label: "Train Number", placeholder: "e.g. 12723" },
@@ -441,74 +470,72 @@ function ManageTrains() {
             </section>
 
             {/* Class and Fare */}
-            <section>
-              <div className="mb-5 flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-xl">
-                  🎫
-                </span>
-                <div>
-                  <h3 className="font-bold text-slate-900">
-                    Coach & Fare Details
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Configure the available class and ticket pricing.
-                  </p>
-                </div>
-              </div>
+<section>
+  <div className="mb-5 flex items-center gap-3">
+    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-xl">
+      🎫
+    </span>
+    <div>
+      <h3 className="font-bold text-slate-900">
+        Coach & Fare Details
+      </h3>
+      <p className="text-xs text-slate-500">
+        Configure seats and fares for each available coach class.
+      </p>
+    </div>
+  </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Coach Class *
-                  </label>
-                  <select
-                    name="classType"
-                    value={formData.classType}
-                    onChange={handleChange}
-                    className={inputStyle}
-                  >
-                    <option value="SL">Sleeper (SL)</option>
-                    <option value="3A">AC 3 Tier (3A)</option>
-                    <option value="2A">AC 2 Tier (2A)</option>
-                    <option value="1A">AC First Class (1A)</option>
-                    <option value="CC">Chair Car (CC)</option>
-                    <option value="EC">Executive Chair Car (EC)</option>
-                  </select>
-                </div>
+  <div className="space-y-5">
+    {formData.classes.map((coach, index) => (
+      <div
+        key={coach.classType}
+        className="rounded-xl border border-slate-200 bg-slate-50 p-5"
+      >
+        <h4 className="mb-4 font-bold text-blue-950">
+          {coach.classType === "SL"
+            ? "Sleeper (SL)"
+            : coach.classType === "3A"
+              ? "AC 3 Tier (3A)"
+              : "AC 2 Tier (2A)"}
+        </h4>
 
-                <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Total Seats *
-                  </label>
-                  <input
-                    type="number"
-                    name="totalSeats"
-                    value={formData.totalSeats}
-                    onChange={handleChange}
-                    min="1"
-                    required
-                    placeholder="e.g. 100"
-                    className={inputStyle}
-                  />
-                </div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
+              Total Seats
+            </label>
+            <input
+              type="number"
+              min="1"
+              value={coach.totalSeats}
+              onChange={(e) =>
+                handleClassChange(index, "totalSeats", e.target.value)
+              }
+              placeholder="e.g. 100"
+              className={inputStyle}
+            />
+          </div>
 
-                <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Fare (₹) *
-                  </label>
-                  <input
-                    type="number"
-                    name="fare"
-                    value={formData.fare}
-                    onChange={handleChange}
-                    min="0"
-                    required
-                    placeholder="e.g. 450"
-                    className={inputStyle}
-                  />
-                </div>
-              </div>
-            </section>
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
+              Fare (₹)
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={coach.fare}
+              onChange={(e) =>
+                handleClassChange(index, "fare", e.target.value)
+              }
+              placeholder="e.g. 450"
+              className={inputStyle}
+            />
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
 
             {/* Messages */}
             {message && (

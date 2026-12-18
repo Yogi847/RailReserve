@@ -17,6 +17,7 @@ import ManageBookings from "./pages/ManageBookings";
 import ManageCancellations from "./pages/ManageCancellations";
 import ManageUsers from "./pages/ManageUsers";
 import ManagePayments from "./pages/ManagePayments";
+import vandeBharat from "./assets/vandebharat.png";
 
 function HomePage() {
     const navigate = useNavigate();
@@ -41,49 +42,49 @@ function HomePage() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 text-white">
-        <div className="absolute -top-24 -right-20 h-80 w-80 rounded-full bg-blue-500 opacity-10 blur-3xl"></div>
-        <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-indigo-400 opacity-10 blur-3xl"></div>
+     
+{/* Hero Section */}
+<section
+  className="relative overflow-hidden bg-cover bg-center text-white"
+  style={{
+    backgroundImage: `url(${vandeBharat})`,
+  }}
+>
+  <div className="absolute inset-0 bg-black/50"></div>
 
-        <div className="relative mx-auto max-w-7xl px-6 py-24 text-center md:py-32">
-          <p className="mb-5 inline-block rounded-full border border-blue-300/30 bg-white/10 px-5 py-2 text-sm font-medium text-blue-200">
-            YOUR JOURNEY, OUR PRIORITY
-          </p>
+  <div className="relative mx-auto max-w-7xl px-6 py-24 text-center md:py-32">
+    <p className="mb-5 text-sm font-semibold tracking-widest text-yellow-300">
+      WELCOME TO RAILRESERVE
+    </p>
 
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight md:text-6xl lg:text-7xl">
-            Your Journey
-            <span className="block text-yellow-400">
-              Begins Here.
-            </span>
-          </h1>
+    <h1 className="text-4xl font-extrabold md:text-6xl">
+      Your Journey
+      <span className="block text-yellow-400">Begins Here.</span>
+    </h1>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-blue-100 md:text-xl">
-            Discover destinations, find your perfect train and book
-            your tickets with a simple and seamless experience.
-          </p>
+    <p className="mx-auto mt-6 max-w-2xl text-base text-white md:text-xl">
+      Discover destinations, find your perfect train and book
+      your tickets with a simple and seamless experience.
+    </p>
 
-          <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-            <Link
-              to="/trains"
-              className="rounded-lg bg-yellow-400 px-8 py-4 font-bold text-blue-950 shadow-lg transition hover:bg-yellow-300 hover:-translate-y-1"
-            >
-              Search Trains →
-            </Link>
+    <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+      <Link
+        to="/trains"
+        className="rounded-lg bg-yellow-400 px-8 py-4 font-bold text-blue-950 hover:bg-yellow-300"
+      >
+        Search Trains →
+      </Link>
 
-            <Link
-              to="/register"
-              className="rounded-lg border border-white/40 bg-white/10 px-8 py-4 font-semibold text-white transition hover:bg-white/20"
-            >
-              Create Account
-            </Link>
-          </div>
+      <Link
+        to="/register"
+        className="rounded-lg border border-white/60 bg-white/10 px-8 py-4 font-semibold text-white hover:bg-white/20"
+      >
+        Create Account
+      </Link>
+    </div>
+  </div>
+</section>
 
-          <div className="mt-16 text-6xl md:text-7xl" aria-hidden="true">
-            🚆
-          </div>
-        </div>
-      </section>
 
       {/* Homepage Train Search */}
       <section className="relative z-10 mx-auto -mt-8 w-full max-w-6xl px-6">

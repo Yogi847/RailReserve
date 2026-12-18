@@ -2,13 +2,51 @@
 import { useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import API from "../services/api";
-
+import searchBanner from "../assets/railreserve_search.png";
+const stationNames = [
+  "Hyderabad",
+  "Hyderabad Deccan",
+  "Secunderabad Junction",
+  "Vijayawada Junction",
+  "Visakhapatnam",
+  "Guntur Junction",
+  "Tirupati",
+  "Warangal",
+  "New Delhi",
+  "Delhi Junction",
+  "Mumbai Central",
+  "Mumbai CST",
+  "Chennai Central",
+  "Bengaluru City",
+  "Kolkata Howrah",
+  "Pune",
+  "Ahmedabad Junction",
+  "Jaipur Junction",
+  "Bhopal Junction",
+  "Lucknow",
+  "Patna Junction",
+  "Kochi",
+  "Thiruvananthapuram Central",
+  "Nagpur",
+  "Surat",
+  "Amritsar",
+  "Varanasi",
+  "Mysuru Junction",
+  "Coimbatore Junction",
+  "Chandigarh",
+  "Guntakal",
+  "Kanniyakumari",
+  "Chittoor",
+  "Kacheguda"
+];
 function TrainSearch() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const [source, setSource] = useState(searchParams.get("source") || "");
   const [destination, setDestination] = useState(searchParams.get("destination") || "");
+  const [showSourceSuggestions, setShowSourceSuggestions] = useState(false);
+const [showDestinationSuggestions, setShowDestinationSuggestions] = useState(false);
   const [journeyDate, setJourneyDate] = useState(searchParams.get("journeyDate") || "");
 
   const [trains, setTrains] = useState([]);
@@ -17,6 +55,13 @@ function TrainSearch() {
   const [selectedTrainId, setSelectedTrainId] = useState(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [sortBy, setSortBy] = useState("default");
+  const filteredSourceStations = stationNames.filter((station) =>
+  station.toLowerCase().includes(source.toLowerCase())
+);
+
+const filteredDestinationStations = stationNames.filter((station) =>
+  station.toLowerCase().includes(destination.toLowerCase())
+);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -99,35 +144,95 @@ const sortedTrains = [...trains].sort((a, b) => {
           onSubmit={handleSearch}
           className="grid grid-cols-1 gap-5 rounded-2xl bg-white p-6 shadow-lg md:grid-cols-2 lg:grid-cols-4 lg:p-8"
         >
-          <div>
-            <label className="mb-2 block font-semibold text-slate-700">
-              From Station
-            </label>
+          <div className="relative">
+  <label className="mb-2 block font-semibold text-slate-700">
+    From Station
+  </label>
 
-            <input
-              type="text"
-              value={source}
-              onChange={(e) => setSource(e.target.value)}
-              placeholder="Source station"
-              className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-              required
-            />
-          </div>
+  <input
+    type="text"
+    value={source}
+    onChange={(e) => {
+      setSource(e.target.value);
+      setShowSourceSuggestions(true);
+    }}
+    onFocus={() => setShowSourceSuggestions(true)}
+    onBlur={() => setTimeout(() => setShowSourceSuggestions(false), 150)}
+    placeholder="Search source station"
+    autoComplete="off"
+    className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+    required
+  />
 
-          <div>
-            <label className="mb-2 block font-semibold text-slate-700">
-              To Station
-            </label>
+  {showSourceSuggestions && source.trim() !== "" && (
+    <div className="absolute z-50 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+      {filteredSourceStations.length > 0 ? (
+        filteredSourceStations.map((station) => (
+          <button
+            key={station}
+            type="button"
+            onMouseDown={() => {
+              setSource(station);
+              setShowSourceSuggestions(false);
+            }}
+            className="block w-full px-4 py-3 text-left text-sm text-slate-700 hover:bg-blue-50"
+          >
+             {station}
+          </button>
+        ))
+      ) : (
+        <p className="px-4 py-3 text-sm text-slate-500">
+          No matching station found.
+        </p>
+      )}
+    </div>
+  )}
+</div>
 
-            <input
-              type="text"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              placeholder="Destination station"
-              className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-              required
-            />
-          </div>
+        <div className="relative">
+  <label className="mb-2 block font-semibold text-slate-700">
+    To Station
+  </label>
+
+  <input
+    type="text"
+    value={destination}
+    onChange={(e) => {
+      setDestination(e.target.value);
+      setShowDestinationSuggestions(true);
+    }}
+    onFocus={() => setShowDestinationSuggestions(true)}
+    onBlur={() => setTimeout(() => setShowDestinationSuggestions(false), 150)}
+    placeholder="Search destination station"
+    autoComplete="off"
+    className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+    required
+  />
+
+  {showDestinationSuggestions && destination.trim() !== "" && (
+    <div className="absolute z-50 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+      {filteredDestinationStations.length > 0 ? (
+        filteredDestinationStations.map((station) => (
+          <button
+            key={station}
+            type="button"
+            onMouseDown={() => {
+              setDestination(station);
+              setShowDestinationSuggestions(false);
+            }}
+            className="block w-full px-4 py-3 text-left text-sm text-slate-700 hover:bg-blue-50"
+          >
+             {station}
+          </button>
+        ))
+      ) : (
+        <p className="px-4 py-3 text-sm text-slate-500">
+          No matching station found.
+        </p>
+      )}
+    </div>
+  )}
+</div>
 
           <div>
             <label className="mb-2 block font-semibold text-slate-700">
@@ -467,19 +572,32 @@ const sortedTrains = [...trains].sort((a, b) => {
         )}
 
         {/* Initial State */}
-        {!hasSearched && !loading && (
-          <div className="mt-10 rounded-2xl bg-white px-6 py-14 text-center shadow-sm">
-            <div className="mb-4 text-5xl">🚆</div>
+{!hasSearched && !loading && (
+  <div className="mt-10 overflow-hidden rounded-2xl bg-white shadow-sm">
+    <div className="relative h-64 md:h-80">
+      <img
+        src={searchBanner}
+        alt="Indian train travelling through scenic countryside"
+        className="h-full w-full object-cover"
+      />
 
-            <h3 className="text-xl font-bold text-slate-800">
-              Find Your Next Journey
-            </h3>
+      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/40 to-transparent"></div>
 
-            <p className="mt-3 text-slate-500">
-              Enter your journey details above to find available trains.
-            </p>
-          </div>
-        )}
+      <div className="absolute inset-0 flex flex-col justify-center px-8 text-left md:px-14">
+        <div className="mb-4 h-1 w-16 rounded-full bg-yellow-400"></div>
+
+        <h3 className="max-w-lg text-3xl font-extrabold text-white md:text-4xl">
+          Find Your Next Journey
+        </h3>
+
+        <p className="mt-4 max-w-md text-sm leading-6 text-white/90 md:text-base">
+          Enter your journey details above to find available trains
+          and plan your next adventure.
+        </p>
+      </div>
+    </div>
+  </div>
+)}
 
       </main>
     </div>
